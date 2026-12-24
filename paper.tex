@@ -1,0 +1,614 @@
+% The best linear unbiased estimator of a scale parameter can be negative. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The best linear unbiased estimator of a scale parameter can be negative}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem*{question}{Question}
+
+\newcommand{\RR}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\T}{^{\top}}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Negative values of the BLUE of a scale parameter]{The best linear unbiased estimator of a scale parameter can be negative}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{62F10, 62G30, 62E15}
+\keywords{best linear unbiased estimator, scale parameter, order statistics, spacings, outliers, mixture of exponential laws}
+
+\begin{document}
+
+\begin{abstract}
+The best linear unbiased estimator of the scale parameter of a location-scale family is a linear combination of the
+spacings of the ordered sample. Arnold, Balakrishnan and Nagaraja asked in 1992 whether it is always nonnegative.
+Sarkadi and Bai, Sarkar and Wang proved this for laws with a log-concave density, and the general case was open. We show
+that the answer is no. For every sample size $N\ge3$ there is a finite mixture of exponential laws, with a decreasing and
+log-convex density, for which the estimator is negative with positive probability. For every $N\ge4$ there is such a law
+with a symmetric unimodal density. Both bounds for $N$ are best possible. From $N=6$ on, two exponential laws are enough,
+and moderate contamination suffices: for $N=10$ take the mean $1$ with probability $0.9$ and the mean $15$ with
+probability $0.1$. An example with $N=3$ can be checked by hand. The reason is that rare outliers make two
+neighboring spacings large at the same time, and a negative weight has to compensate for this. In the natural examples
+negative values are very rare, but there are laws with four values for which the estimator is negative with
+probability arbitrarily close to $1$. Two programs check the examples in exact arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The estimator}
+
+Let $F$ be a known distribution function with finite variance that is not concentrated in one point. We observe a sample
+of size $N\ge2$ from the law of $\theta_1+\theta_2X$, where $X$ has the distribution function $F$, and where the location
+$\theta_1\in\RR$ and the scale $\theta_2>0$ are unknown. Let $X^*_{(1)}\le\dots\le X^*_{(N)}$ be the ordered sample. The
+best linear unbiased estimator (BLUE) $L$ of $\theta_2$ is the linear function $\sum_ia_iX^*_{(i)}$ with the least
+variance among all those whose mean is $\theta_2$ for all $\theta_1$ and $\theta_2$. It goes back to Lloyd \cite{Lloyd}.
+If the mean does not depend on $\theta_1$, then $\sum_ia_i=0$. So $L$ is a linear function of the spacings
+$Z^*_i=X^*_{(i+1)}-X^*_{(i)}$, $1\le i\le N-1$, and we call their coefficients in $L$ the \emph{weights}. Let
+$Z=(Z_1,\dots,Z_{N-1})\T$ be the vector of the spacings of a sample from $F$ itself, $\mu$ its mean and $\Sigma$ its
+covariance matrix. Then $Z^*$ has the law of $\theta_2Z$, and
+\begin{equation}\label{eq:L}
+  L=\frac{\mu\T\Sigma^{-1}Z^*}{\mu\T\Sigma^{-1}\mu}
+\end{equation}
+\cite[Proposition 2.1]{BP}. For example, let $F$ be the exponential law with mean $1$, and let $N=3$. Then $Z_1$ and
+$Z_2$ are independent and exponential with the means $1/2$ and $1$. So $\Sigma$ is diagonal with the entries $1/4$ and
+$1$, hence $\Sigma^{-1}\mu=(2,1)\T$, $\mu\T\Sigma^{-1}\mu=2$ and $L=Z^*_1+\frac12Z^*_2$. If we observe $5$, $7$ and $13$,
+then the estimate of the scale is $2+3=5$.
+
+\subsection{The question}
+
+Both weights in this example are positive. In general nothing in \eqref{eq:L} prevents a weight from being negative, and
+then $L$ can take negative values, although $\theta_2$ is positive. Arnold, Balakrishnan and Nagaraja raised this
+question in Remark 4 on page 174 of their textbook \cite{ABN}. We know the remark only from \cite{BP} and from a note of
+Papadatos \cite{Pnote}, who states it as a conjecture of Balakrishnan. In our words it is the following.
+
+\begin{question}
+Let $Z$ be the vector of the spacings of a sample of size $N\ge3$ from a law with finite and positive variance, let $\mu$
+be the mean and $\Sigma$ the covariance matrix of $Z$. Is it true that $\mu\T\Sigma^{-1}Z\ge0$ with probability one?
+Equivalently, are all components of $\Sigma^{-1}\mu$ nonnegative?
+\end{question}
+
+\subsection{What was known}
+
+If the spacings are pairwise nonpositively correlated, then $\Sigma^{-1}$ has no negative entry and $L\ge0$ \cite{BSW},
+\cite[Theorem 4.1]{BP}. Sarkadi \cite{Sarkadi} and Bai, Sarkar and Wang \cite{BSW} proved that $L\ge0$ if $F$ has a
+log-concave density. The result in \cite{BSW} holds for every selection of order statistics. By a theorem of Burkschat it
+is enough that $F$ and $1-F$ are log-concave \cite[Theorem 3.5]{B1}, see \cite[p.\ 252]{P}. For $N=2$, and for symmetric
+laws if $N=3$, the estimator is a positive multiple of the range.
+
+Laws with positively correlated spacings are easy to find, but the published examples still have positive weights: the
+values $0,3,4$ with the probabilities $\frac1{15},\frac1{15},\frac{13}{15}$ \cite[Example 4.1]{BP} and the gamma law with
+shape parameter $\frac12$ \cite{Umbach}, both for $N=3$. Umbach \cite{Umbach} found a necessary and sufficient condition
+for three order statistics. That paper reports that positivity was generally believed, and it hoped for a proof.
+Papadatos \cite{Pnote} gave examples of nonnegative vectors $Z$ for which $\mu\T\Sigma^{-1}Z$ takes negative values, but
+these are not spacings of a sample. For several samples of generalized order statistics from generalized Pareto laws,
+which is a wider model, Burkschat \cite{B2} gave an example in which the BLUE takes negative values. We know only the
+summary of this paper. For one complete sample from a generalized Pareto law this is impossible, see
+Proposition~\ref{prop:pareto}. Papadatos wrote later that for ordinary order statistics \emph{the general case remains
+unsolved} \cite[p.\ 251]{P}, and we have not found an answer since then.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:main}
+Let $N\ge3$.
+\begin{enumerate}
+\item[(a)] There is a finite mixture of exponential laws for which $L$ is negative with positive probability.
+\item[(b)] If $N\ge4$, then there is also a finite mixture of uniform laws on intervals $[-r,r]$ with this property.
+\item[(c)] There is a law with finitely many values for which $L$ is negative with probability greater than $1/e$.
+\end{enumerate}
+\end{theorem}
+
+The density in (a) is decreasing and log-convex, the failure rate is decreasing, and all moments are finite. The density
+in (b) is symmetric and unimodal. The bounds for $N$ are best possible by what was said above. The proof uses outliers of
+many different sizes. From six observations on, two exponential laws are enough.
+
+\begin{theorem}\label{thm:two}
+Let $N\ge6$, $0<\eps<1$, and let $F$ be the mixture of the exponential laws with the means $1$ and $\eps^{-9/4}$ that
+have the weights $1-\eps$ and $\eps$. If $\eps$ is small enough, then the weight of $Z^*_{N-2}$ is negative, and $L$ is
+negative with positive probability.
+\end{theorem}
+
+Much smaller means also do. Table~\ref{tab:two} in Section~\ref{sec:examples} shows, for example, that for $N=10$ and
+$\eps=\frac1{10}$ the mean $15$ is enough. In such examples negative values are very rare. This is not so in general.
+
+\begin{theorem}\label{thm:likely}
+For every $\eta>0$ and every sufficiently large $N$ there is a law with four values for which $L$ is negative with
+probability greater than $1-\eta$.
+\end{theorem}
+
+The best linear invariant estimator of $\theta_2$ is a positive multiple of $L$ \cite[Lemma 2.1]{BP}. So all results hold
+for this estimator as well.
+
+\subsection{The reason}
+
+Up to a positive factor the weights are the coefficients $c_i$ for which $\sum_ic_iZ_i$ is as close as possible to the
+constant $1$ in mean square (Lemma~\ref{lem:signs}). Suppose that nearly all samples look like samples from a law with
+light tails, but that now and then there are outliers. Then the first $N-2$ spacings are ordinary in nearly all samples,
+and this fixes their coefficients. If a sample has two outliers, its last two spacings are large together. Already the
+term $c_{N-2}Z_{N-2}$, with the coefficient that was fixed before, is then far above $1$, and a negative coefficient of
+$Z_{N-1}$ has to compensate for this. If the outliers have many different sizes, then samples of this kind contribute
+much to the mean of $Z_{N-2}Z_{N-1}$, but little to the mean of $Z_{N-2}^2$, because the smaller one of two outliers is
+usually much smaller than the larger one. In Theorems~\ref{thm:two} and~\ref{thm:likely} the same happens with more
+outliers and other neighboring spacings.
+
+\section{The signs of the weights}
+
+Let $E=(\E Z_iZ_j)$ be the matrix of the second moments of the spacings.
+
+\begin{lemma}\label{lem:signs}
+\begin{enumerate}
+\item[(i)] The matrices $\Sigma$ and $E$ are positive definite.
+\item[(ii)] The vector $c=E^{-1}\mu$ is the only one for which $\E(1-c\T Z)^2$ is minimal. We have $0<\mu\T c<1$,
+$L=c\T Z^*/(\mu\T c)$ and $\Var L=\theta_2^2\,(1-\mu\T c)/(\mu\T c)$.
+\item[(iii)] We have $L\ge0$ with probability one if and only if all components of $c$ are nonnegative.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $a<b$ be two points of the support of $F$, let $1\le i\le N-1$, and let $\delta>0$ be small. With positive
+probability $i$ observations are at distance less than $\delta$ from $a$ and the others at distance less than $\delta$
+from $b$. Then $Z$ differs in every component by less than $2\delta$ from $b-a$ times the $i$th unit vector. With positive
+probability all observations are near $a$, and then $Z$ is near $0$. So if $v\T Z$ is constant with probability one, then
+$(b-a)v_i=0$ for all $i$. This proves (i), since $E=\Sigma+\mu\mu\T$. If $c_i<0$ for some $i$, it also shows that
+$c\T Z<0$ with positive probability, and the other direction of (iii) is clear once we know (ii).
+
+We have $\E(1-v\T Z)^2=1-2v\T\mu+v\T Ev$, which is minimal exactly for $v=c$. From $(\Sigma+\mu\mu\T)c=\mu$ we get
+$c=(1-g)\Sigma^{-1}\mu$ with $g=\mu\T c$. Hence $g=(1-g)s$ with $s=\mu\T\Sigma^{-1}\mu>0$, so $g=s/(1+s)$, and
+\eqref{eq:L} becomes $L=c\T Z^*/g$. Its variance is $\theta_2^2/s$.
+\end{proof}
+
+From now on $c$ always denotes the vector $E^{-1}\mu$, and we use the word \emph{weight} also for its components. They
+have the same signs as the coefficients of $L$.
+
+\begin{lemma}\label{lem:last}
+Let $V=(V_1,\dots,V_m)\T$ and $T$ have finite second moments, and let $V_1,\dots,V_m,T$ be linearly independent. Put
+$A=(\E V_iV_j)$, $w=A^{-1}\,\E V$ and $b=\E(TV)$. If $\E(1-v\T V-tT)^2$ is minimal, then
+\[
+  t=\frac{\E T-b\T w}{\E T^2-b\T A^{-1}b},\qquad\text{and the denominator is positive.}
+\]
+\end{lemma}
+
+\begin{proof}
+The minimum satisfies $Av+tb=\E V$ and $b\T v+t\,\E T^2=\E T$. Insert $v=w-tA^{-1}b$ into the second equation. The
+denominator is the minimum of $\E(T-u\T V)^2$ over all $u$.
+\end{proof}
+
+\section{Examples}\label{sec:examples}
+
+\subsection{Three observations}
+
+Let $N=3$ and $S=1-F$. The spacing $Z_i$ is the length of the set of all $x$ for which exactly $i$ observations are at
+most $x$. So $\E Z_1=3A$, $\E Z_2=3B$, $\E Z_1^2=6C$ and $\E Z_1Z_2=6D$ with
+\begin{align*}
+  A&=\int F(x)S(x)^2\,dx, & C&=\iint_{x<y}F(x)S(y)^2\,dx\,dy,\\
+  B&=\int F(x)^2S(x)\,dx, & D&=\iint_{x<y}F(x)\bigl(F(y)-F(x)\bigr)S(y)\,dx\,dy .
+\end{align*}
+Solving two linear equations we see that the second weight is negative if and only if $CB<DA$. This is one half of the
+condition in \cite{BP} and \cite{Umbach}.
+
+Let $U$ and $V$ be uniform on $(0,1)$. Let $X=V$ with probability $q=\frac{49}{50}$, and let $X=\min(1/U,T)$ with
+probability $p=\frac1{50}$, where $T=10^{12}$. So a uniform law is contaminated with two percent of a Pareto law that is
+cut at $T$ to make the variance finite. Here $S(x)=1-qx$ for $0\le x<1$, $S(x)=p/x$ for $1\le x<T$, and $S(x)=0$ for
+$x\ge T$. With $\ell=\ln T$, which is between $27.631$ and $27.632$, we get
+\begin{align*}
+  A&\ge\int_0^1qx(1-qx)^2dx=\frac q2-\frac{2q^2}3+\frac{q^3}4>0.0850,\\
+  B&\le\int_0^1q^2x^2(1-qx)\,dx+\int_1^T\frac px\,dx=\frac{q^2}3-\frac{q^3}4+p\ell<0.6375,\\
+  C&\le\int_0^1\frac{qy^2}2(1-qy)^2dy+\int_1^Ty\,\frac{p^2}{y^2}\,dy
+    =\frac q2\Bigl(\frac13-\frac q2+\frac{q^2}5\Bigr)+p^2\ell<0.0285 .
+\end{align*}
+In $D$ we take only the part with $y\ge1$. The points with $x<1$ and with $x\ge1$ contribute at least
+\[
+  p\ell\Bigl(\frac q2-\frac{q^2}3\Bigr)-\frac{p^2q}2>0.0936\qquad\text{and}\qquad
+  qp^2\Bigl(\frac{\ell^2}2-\ell\Bigr)>0.1388 .
+\]
+Hence $DA>0.2324\cdot0.0850>0.0197$ and $CB<0.0285\cdot0.6375<0.0182$, and the second weight is negative. The price for
+this short computation is the large number $T$.
+
+\subsection{Two exponential laws}
+
+Let $F$ be the mixture $(1-\eps)\,\Exp(1)+\eps\,\Exp(T)$, where $\Exp(T)$ is the exponential law with mean $T$. Such laws
+are used for life times when a small part of a population is different from the rest. The moments of the spacings are
+rational if $\eps$ and $T$ are (see Section~\ref{sec:two}), so the signs can be decided without rounding.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccccccc}
+\toprule
+ & $N=6$ & $7$ & $8$ & $9$ & $10$ & $12$ & $15$ & $20$\\
+\midrule
+$\eps=0.20$ & none & none & none & 24 & 18 & 14 & 11 & 9\\
+$\eps=0.10$ & none & 40 & 25 & 19 & 15 & 12 & 9 & 7\\
+$\eps=0.05$ & 50 & 25 & 19 & 15 & 13 & 11 & 9 & 7\\
+$\eps=0.02$ & 121 & 67 & 47 & 36 & 29 & 15 & 11 & 8\\
+\bottomrule
+\end{tabular}
+\caption{The smallest integer $T\ge2$ for which the mixture $(1-\eps)\,\Exp(1)+\eps\,\Exp(T)$ has a negative weight. The
+word \emph{none} means that a search up to $T=10^7$ found no negative weight.}
+\label{tab:two}
+\end{table}
+
+For $N=10$, $\eps=\frac1{10}$ and $T=50$ the weights in $L$ of $Z^*_1,\dots,Z^*_9$ are, rounded,
+\[
+  1.9944,\ \ 1.6795,\ \ 1.3133,\ \ 0.7242,\ \ 0.1101,\ \ -0.0075,\ \ -0.0048,\ \ 0.0011,\ \ 0.0032 .
+\]
+If $T$ is extremely large, all weights can be positive again, for example for $T=10^{12}$. More components help if $N$ is
+small. There is a negative weight for $N=5$ and the means $1,50,1000$ with the weights $0.96,0.03,0.01$, for $N=4$ if the
+mean $100^j$ has the weight $\frac1{6\cdot100^j}$ for $j=1,2,3$ and the mean $1$ has the rest, and for $N=3$ if the mean
+$100^j$ has the weight $\frac1{7\cdot100^j}$ for $1\le j\le6$ and the mean $1$ has the rest. A numerical search found no
+negative weight with fewer components, that is, with fewer than three for $N=5$, four for $N=4$ and seven for $N=3$.
+
+The same happens for the contaminated normal law $(1-\eps)\,\mathcal N(0,1)+\eps\,\mathcal N(0,\tau^2)$, a common model
+for outliers. For $N=20$, $\eps=0.05$ and $\tau=10$ numerical integration in floating point gives the weight $-0.0047$
+for $Z^*_2$ and $Z^*_{18}$, and positive weights for the other spacings.
+
+\subsection{Few values}\label{sec:few}
+
+Let $N=8$, and let $X$ take the values $0,12,13$ with the probabilities $\frac1{16},\frac3{16},\frac{12}{16}$. The weights
+are, rounded,
+\[
+  0.1620,\ \ 0.1799,\ \ 0.2415,\ \ 0.3518,\ \ 0.3495,\ \ 0.1887,\ \ -0.0094 .
+\]
+So for the sample $12,12,12,12,12,12,12,13$ the estimate is $-0.0094$, while $\theta_2=1$. The probability of a negative
+value is $26259/2^{29}$, about $0.00005$. A law with few values is as good as a law with a density: if we add to $X$ a
+small independent normal variable, then the moments of the spacings change little, and by Lemma~\ref{lem:signs}(i) a
+negative weight stays negative.
+
+The next example is of another kind. Let $N=20$, and let $X$ take the values $0,10^{-80},1,10$ with the probabilities
+$0.39996$, $0.59994$, $0.00008$, $0.00002$. So $X$ is nearly always $0$ up to a tiny error, and very rarely an outlier.
+Here the weights of $Z^*_2,\dots,Z^*_{14}$ are negative, and $\Prob(L<0)=0.9959$, rounded. In almost all samples the
+estimate of the scale is a negative number, though one that is very close to $0$.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+Let $Y$ be a random variable whose law is
+\begin{enumerate}
+\item[(a)] the exponential law with mean $1$,
+\item[(b)] the uniform law on $[-1,1]$, where $N\ge4$, or
+\item[(c)] given by $\Prob(Y=0)=1-\frac1N$ and $\Prob(Y=1)=\frac1N$.
+\end{enumerate}
+Put $\Lambda=16$. For $n>\Lambda$ let $R$ be independent of $Y$ with $\Prob(R=2^j)=p_j=\frac\Lambda n2^{-j}$ for
+$1\le j\le n$ and $\Prob(R=1)=1-p$, where $p=\sum_jp_j<\Lambda/n$. Let $F$ be the law of $X=RY$. It is of the kind that is
+needed in Theorem~\ref{thm:main}. We fix $N$ and let $n$ tend to infinity.
+
+The sample consists of $X_a=R_aY_a$, $1\le a\le N$. We call $X_a$ an \emph{outlier} if $R_a>1$, and $K$ is the number of
+outliers. Let $J=\{1,\dots,N-2\}$ in the cases (a) and (c), and $J=\{2,\dots,N-2\}$ in case (b). So always $N-2\in J$. We
+write $\E_0$ for means that belong to a sample from the law of $Y$. Note that $\E Y^2\le2$ and $\E|Y|\le1$.
+
+\medskip
+\emph{Step 1: the spacings in $J$ behave as in a sample from $Y$.} We claim that $\E Z_i\to\E_0Z_i$ and
+$\E Z_iZ_j\to\E_0Z_iZ_j$ for $i,j\in J$. On the event $K=0$, whose probability tends to $1$, we have a sample from $Y$.
+Let $Q$ be the second largest of the numbers $|X_1|,\dots,|X_N|$. At most one observation has an absolute value above $Q$.
+So $X_{(2)}$ and $X_{(N-1)}$ lie in $[-Q,Q]$, and $0\le X_{(1)}\le Q$ if $Y\ge0$. Hence $0\le Z_i\le2Q$ for $i\in J$, and
+it is enough to show that $\E(Q^2;K\ge1)\to0$. Now $Q^2\le\sum_{a<b}\min(|X_a|,|X_b|)^2$. For one pair $a<b$ the event that
+$K\ge1$ and neither $X_a$ nor $X_b$ is an outlier contributes at most $Np\,\E Y^2\le2Np$, the event that exactly one of
+them is an outlier at most $2p\,\E Y^2\le4p$, and the event that both are outliers at most
+\[
+  \sum_{j,k}p_jp_k4^{\min(j,k)}\,\E Y^2\le4\sum_{j\le k}p_jp_k4^j=\frac{4\Lambda^2}{n^2}\sum_{j\le k}2^{j-k}
+  \le\frac{8\Lambda^2}n .
+\]
+All three bounds tend to $0$.
+
+\medskip
+\emph{Step 2: the coefficients that belong to $J$.} Let $A=(\E Z_iZ_j)_{i,j\in J}$ and $w=A^{-1}(\E Z_i)_{i\in J}$. By
+Step 1 and Lemma~\ref{lem:signs}(i) $w$ converges to the solution $w^0$ of the equations
+$\sum_{j\in J}\E_0[Z_iZ_j]\,w^0_j=\E_0Z_i$, $i\in J$. This solution is
+\[
+  \text{(a)}\ \ w^0_i=\frac{N-i}{N-1},\qquad\text{(b)}\ \ w^0_i=\frac{N+2}{2(N-2)},\qquad\text{(c)}\ \ w^0_i=1 .
+\]
+To see this, write $[i=j]$ for $1$ if $i=j$ and for $0$ otherwise, and insert the known moments. They are
+$\E_0Z_i=\frac1{N-i}$ and $\E_0Z_iZ_j=\frac{1+[i=j]}{(N-i)(N-j)}$ in case (a), and $\E_0Z_i=\frac2{N+1}$ and
+$\E_0Z_iZ_j=\frac{4(1+[i=j])}{(N+1)(N+2)}$ in case (b). In case (c) at most one spacing is not $0$, and it is equal to
+$1$. So all $w_i$ are positive for large $n$. Let $\omega=w^0_{N-2}$.
+
+\medskip
+\emph{Step 3: an upper bound.} We have $\E R\le1+\Lambda$. Moreover $Z_{N-1}\le\sum_a|X_a|$ if $Y\ge0$, and
+$Z_{N-1}\le2\sum_a|X_a|$ in case (b), where $\E|Y|=\frac12$. So $\E Z_{N-1}\le17N$ in the cases (a) and (b), and
+$\E Z_{N-1}\le17$ in case (c).
+
+\medskip
+\emph{Step 4: a lower bound.} Let $e=\E\max(Y,0)$, so $e=1$, $\frac14$, $\frac1N$ in the three cases. We claim that
+\begin{equation}\label{eq:lower}
+  \liminf_{n\to\infty}\E Z_{N-2}Z_{N-1}\ge\tfrac12N(N-1)\Lambda^2e^2 .
+\end{equation}
+Let $a\ne b$ and $j<k$. Consider the event that $R_a=2^j$, $R_b=2^k$, $Y_a>0$, $Y_b>0$, and that no other observation is
+an outlier. Let $X_a\wedge X_b$ and $X_a\vee X_b$ be the smaller and the larger one of $X_a$ and $X_b$, and let $M$ be the
+maximum of the other observations. If $M\le X_a\wedge X_b$, then
+$Z_{N-2}Z_{N-1}=(X_a\wedge X_b-M)(X_a\vee X_b-X_a\wedge X_b)$. Otherwise this product is not positive. So in both cases
+\[
+  Z_{N-2}Z_{N-1}\ge X_aX_b-X_a^2-\max(M,0)(X_a+X_b).
+\]
+Since $\E\max(M,0)\le N$, the contribution of the event to $\E Z_{N-2}Z_{N-1}$ is at least
+\[
+  (1-p)^{N-2}p_jp_k\bigl(2^{j+k}e^2-2\cdot4^j-2N2^k\bigr)
+  =(1-p)^{N-2}\frac{\Lambda^2}{n^2}\bigl(e^2-2\cdot2^{j-k}-2N2^{-j}\bigr).
+\]
+The sum over $j<k$ is at least $(1-p)^{N-2}\frac{\Lambda^2}{n^2}\bigl(\frac{n(n-1)}2e^2-2n-2Nn\bigr)$. This tends to
+$\frac12\Lambda^2e^2$, and there are $N(N-1)$ pairs $(a,b)$.
+
+\medskip
+\emph{Step 5: conclusion.} The product of $\omega$ and the right side of \eqref{eq:lower} is $256N$ in case (a) and
+$\frac{128(N-1)}N\ge85$ in case (c). In case (b) it is $4N\frac{(N-1)(N+2)}{N-2}\ge36N$, because
+$(N-1)(N+2)-9(N-2)=(N-4)^2$. So by Step 3 we have for large $n$
+\begin{equation}\label{eq:compare}
+  \E Z_{N-1}<w_{N-2}\,\E Z_{N-2}Z_{N-1}.
+\end{equation}
+
+In the cases (a) and (c) we apply Lemma~\ref{lem:last} to $V=(Z_i)_{i\in J}$ and $T=Z_{N-1}$. All $b_i=\E Z_iZ_{N-1}$ are
+nonnegative and all $w_i$ are positive. So $\E T-b\T w\le\E Z_{N-1}-w_{N-2}\E Z_{N-2}Z_{N-1}<0$ by \eqref{eq:compare}, and
+$c_{N-1}<0$. In case (b) the law of $X$ is symmetric, so $(Z_{N-1},\dots,Z_1)$ has the same law as $(Z_1,\dots,Z_{N-1})$,
+and $c_i=c_{N-i}$. So $c\T Z=\sum_{i\in J}c_iZ_i+c_{N-1}T$ with $T=Z_1+Z_{N-1}$, and we apply the lemma to this $T$. By
+symmetry $\E T=2\,\E Z_{N-1}$, $w_2=w_{N-2}$ and $\E Z_1Z_2=\E Z_{N-2}Z_{N-1}$. Therefore
+$\E T-b\T w\le2\bigl(\E Z_{N-1}-w_{N-2}\E Z_{N-2}Z_{N-1}\bigr)<0$, and again $c_{N-1}<0$.
+
+By Lemma~\ref{lem:signs} this proves (a) and (b). In case (c) consider the event that there is no outlier, that $N-1$
+observations are $0$ and one is $1$. Then $Z_{N-1}=1$ is the only spacing that is not $0$, and $L<0$. The probability of
+this event is $(1-p)^N(1-\frac1N)^{N-1}$. It tends to $(1-\frac1N)^{N-1}$, which is greater than $1/e$. \qed
+
+\medskip
+In case (b) we can also take a normal law with mean $0$ for $Y$, or any other symmetric law with a log-concave density,
+if $\Lambda$ is large enough. The only property of $w^0$ that we need is $w^0_{N-2}>0$. It holds because the spacings of
+such a sample are nonpositively correlated \cite{BSW}. So for every $N\ge4$ the BLUE can be negative for a finite mixture
+of normal laws with mean $0$.
+
+\section{Proof of Theorem~\ref{thm:two}}\label{sec:two}
+
+Put $\eps=\delta^4$ and $G=\delta^{-9}=\eps^{-9/4}$. We think of the observations as lives. With probability $1-\eps$ a
+life is \emph{short}, with mean $1$, and with probability $\eps$ it is \emph{long}, with mean $G$. For $1\le r\le N-1$ let
+$U_r=Z_{N-r}$. This is the time from the moment when only $r$ lives are left to the next death. Let $a_r$ and $b_r$ be
+the numbers of short and long lives among these $r$. Exponential laws have no memory. So, given all these numbers, the
+variables $U_r$ are independent, and $U_r$ is exponential with the rate $a_r+b_r/G$. Its mean is $G/r$ if $a_r=0$, and at
+most $1$ if $a_r\ge1$.
+
+Let $P_r$ be the probability that $a_r=0$. If there are exactly $r$ long lives, then $a_r=0$ unless a long life ends
+before a short one, which has probability $O(1/G)$. More than $r$ long lives have probability $O(\eps^{r+1})$. So
+$P_r=\binom Nr\eps^r(1+O(\eps))$. Here and below the constants in $O$ depend only on $N$, and limits are for $\delta\to0$.
+If $a_r=0$, then $a_s=0$ for all $s<r$. Therefore
+\begin{align}
+  \E U_r&=P_r\frac Gr+O(1),\qquad\E U_r^2=P_r\frac{2G^2}{r^2}+O(1),\label{eq:one}\\
+  \E U_rU_s&=P_r\frac{G^2}{rs}+P_s\frac Gs\Bigl(\frac1{r-s}+o(1)\Bigr)+O(1)\qquad(r>s).\label{eq:mix}
+\end{align}
+The second term in \eqref{eq:mix} comes from the event $a_r\ge1$, $a_s=0$. Up to events of probability $O(\eps^{s+1})$ and
+$O(\eps^s/G)$ there are then exactly $s$ long lives, and $a_r=r-s$, $b_r=s$. Note that $P_rG$ has the order
+$\delta^{4r-9}$ and $P_rG^2$ the order $\delta^{4r-18}$. For $r\ge5$ both tend to $0$, and with probability tending to $1$
+all lives are short. So
+\begin{equation}\label{eq:body}
+  \E U_r\to\frac1r,\qquad\E U_rU_s\to\frac{1+[r=s]}{rs}\qquad(r,s\ge5).
+\end{equation}
+
+Let $d_r=c_{N-r}$. These numbers solve the equations $\sum_s\E[U_rU_s]\,d_s=\E U_r$ for $1\le r\le N-1$. We show that
+$d_2<0$ for small $\delta$.
+
+\medskip
+\emph{Step 1: first bounds.} Let $\nu_r=\delta^{2r-9}$ for $r\le4$ and $\nu_r=1$ for $r\ge5$. We divide the $r$th equation
+by $\nu_r$ and use the unknowns $y_r=\nu_rd_r$. By \eqref{eq:one} the diagonal entries of the new matrix with $r\le4$ tend
+to $\frac2{r^2}\binom Nr$. The entries with $r\ne s$ tend to $0$ unless $r,s\ge5$. To see this let $r>s$ and $s\le4$. The
+three terms of \eqref{eq:mix}, divided by $\nu_r\nu_s$, are of the orders $\delta^{2(r-s)}$, $\delta^{9-2(r-s)}$ and
+$\delta^{18-2r-2s}$ if $r\le4$, and of the orders $\delta^{4r-9-2s}$, $\delta^{2s}$ and $\delta^{9-2s}$ if $r\ge5$, and
+all exponents are positive. Also $\E U_r/\nu_r\to0$ for $r\le4$. So the limit of the system splits, and with
+\eqref{eq:body} we get $y_r\to0$ for $r\le4$ and
+\[
+  d_r\to\frac r{N-4}\qquad(5\le r\le N-1).
+\]
+Hence $d_1=o(\delta^7)$, $d_2=o(\delta^5)$, $d_3=o(\delta^3)$ and $d_4=o(\delta)$. The third bound can be improved. In the
+third equation the right side and the terms with $s\ge5$ are $O(1)$, and the terms with $s=4,2,1$ are
+$O(\delta^{-2})o(\delta)$, $O(\delta^{-6})o(\delta^5)$ and $O(\delta^{-6})o(\delta^7)$. So
+$d_3\,\E U_3^2=o(\delta^{-1})$. Since $\E U_3^2$ has the order $\delta^{-6}$, this gives $d_3=o(\delta^5)$.
+
+\medskip
+\emph{Step 2: the first equation.} We divide it by $P_1G$, which has the order $\delta^{-5}$. The terms with $s=4,3,2$ are
+$O(\delta^{-5})o(\delta)$, $O(\delta^{-6})o(\delta^5)$ and $O(\delta^{-10})o(\delta^5)$, so they disappear in the limit. By
+\eqref{eq:one} and \eqref{eq:mix} the others give
+\[
+  2Gd_1\to g:=1-\sum_{r=5}^{N-1}\frac r{N-4}\cdot\frac1{r-1}.
+\]
+
+\emph{Step 3: the second equation.} We divide it by $P_2G$, which has the order $\delta^{-1}$. The right side tends to
+$\frac12$. The terms with $s=4,3$ are $O(\delta^{-2})o(\delta)$ and $O(\delta^{-6})o(\delta^5)$ and disappear. The term
+with $s=1$ is $\bigl(\frac12P_2G^2+O(\delta^{-5})\bigr)d_1$, and after the division it tends to $\frac14g$. The terms with
+$s=r\ge5$ tend to $\frac r{N-4}\cdot\frac1{2(r-2)}$. So
+\begin{align*}
+  \frac{d_2\,\E U_2^2}{P_2G}&\to\frac12-\frac g4-\sum_{r=5}^{N-1}\frac r{2(N-4)(r-2)}\\
+  &=\frac1{4(N-4)}\Bigl(1-\sum_{r=5}^{N-1}\Bigl(\frac4{r-2}-\frac1{r-1}\Bigr)\Bigr).
+\end{align*}
+For the last equation use $\frac r{r-1}=1+\frac1{r-1}$ and $\frac r{r-2}=1+\frac2{r-2}$. All terms of the last sum are
+positive, and for $N\ge6$ it contains the term $\frac43-\frac14=\frac{13}{12}$ with $r=5$. So the limit is negative, and
+$d_2=c_{N-2}<0$ for small $\delta$. \qed
+
+\section{How likely is a negative value?}
+
+By Cantelli's inequality
+\begin{equation}\label{eq:cantelli}
+  \Prob(L<0)\le\frac{\Var L}{\Var L+\theta_2^2}.
+\end{equation}
+So negative values are rare whenever $L$ is a good estimator. For mixtures of two exponential laws with $N=10$ and
+$\eps=\frac1{10}$ the probability is about $4\cdot10^{-7}$ if $T=20$, and about $2\cdot10^{-5}$ if $T=50$. Replacing $L$ by
+$\max(L,0)$ never increases the error, but the new estimator is neither linear nor unbiased. On the other hand, $L$ is
+negative in nearly all samples in the second example of Section~\ref{sec:few}. By \eqref{eq:cantelli} the variance of $L$
+must then be large. The rare outliers make $L$ very large, and in the other samples $L$ is negative but close to $0$. We
+now show that the probability can be as close to $1$ as we like.
+
+\begin{proof}[Proof of Theorem~\ref{thm:likely}]
+Let $\gamma=N^{-2/3}$, $0<p<1$ and $0<\delta<1$. Let $X$ have the values $0$, $\delta$, $1$, $3$ with the probabilities
+$\frac{1-p}2$, $\frac{1-p}2$, $p(1-\gamma)$, $p\gamma$. We call the values $1$ and $3$ outliers.
+
+First let $\delta\to0$ and keep the rest fixed. Then $X$ differs by at most $\delta$ from a variable $X'$ with the values
+$0,1,3$. So the moments of the spacings converge to those for $X'$, and by Lemma~\ref{lem:signs}(i) the weights $c_i$
+converge to the weights $c'_i$ for $X'$.
+
+Now let $p\to0$. For a sample from $X'$ we have $Z_{N-k}\ne0$ only if there are at least $k$ outliers. Let
+$V_1,\dots,V_k$ be independent with $\Prob(V_i=1)=1-\gamma$ and $\Prob(V_i=3)=\gamma$, and let $V_{(1)}\le\dots\le V_{(k)}$
+be the same numbers in increasing order. Put $D_k=V_{(1)}$ and $D_l=V_{(k-l+1)}-V_{(k-l)}$ for $1\le l<k$. Then
+\[
+  \E Z_{N-k}Z_{N-l}=\binom Nkp^k\bigl(\E D_kD_l+O(p)\bigr)\quad(l\le k),\qquad\E Z_{N-k}Z_{N-l}=O(p^{k+1})\quad(l>k),
+\]
+and $\E Z_{N-k}=\binom Nkp^k(\E D_k+O(p))$. We divide the equation with number $N-k$ of the system for the $c'_i$ by
+$\binom Nkp^k$. In the limit we get a triangular system with the positive diagonal entries $\E D_k^2$. So
+$c'_{N-k}\to x_k$, where
+\[
+  \E D_k\Bigl(\sum_{l=1}^kx_lD_l-1\Bigr)=0\qquad(1\le k\le N-1).
+\]
+Let $S_k$ be the number of the $V_i$, $i\le k$, with the value $3$. It has the binomial law with the parameters $k$ and
+$\gamma$. If $S_k=k$, then $D_k=3$ and the other $D_l$ are $0$. If $S_k=l<k$, then $D_k=1$, and if in addition $l\ge1$,
+then $D_l=2$. All others are $0$. So the equation is
+\begin{equation}\label{eq:tri}
+  (1+8\gamma^k)\,x_k=1+2\gamma^k-2\sum_{l=1}^{k-1}\Prob(S_k=l)\,x_l .
+\end{equation}
+
+Let $N\to\infty$. We claim that $x_k\to-1$ uniformly for $\frac N4\le k\le\frac{3N}4$. By \eqref{eq:tri} we have
+$|x_k|\le1+2\max_{l<k}|x_l|$, and so $|x_k|<2^k$. Moreover $\Prob(S_k=l)\le(k\gamma)^l/l!$. Let
+$m=\lfloor N^{1/2}\rfloor$. For $k\le m$ we have $k\gamma\le N^{-1/6}$, and the sum in \eqref{eq:tri} is at most
+$\sum_{l\ge1}(2N^{-1/6})^l/l!$ in absolute value. This tends to $0$, and so $x_k\to1$ uniformly for $1\le k\le m$. Now let
+$\frac N4\le k\le\frac{3N}4$. Then $\frac14N^{1/3}\le k\gamma\le N^{1/3}$, so $\Prob(S_k=0)\le e^{-k\gamma}\to0$. The terms
+with $l>m$ add up to at most $\sum_{l>m}(2N^{1/3})^l/l!\le\sum_{l>m}(2eN^{1/3}/m)^l$, and this tends to $0$, also without
+the factor $2^l$. So $\Prob(1\le S_k\le m)\to1$, the sum in \eqref{eq:tri} tends to $1$, and $x_k\to1-2=-1$.
+
+Let $N$ be so large that $x_k<0$ for all these $k$. Choose $p$ small, and then $\delta$ small, such that $c_{N-k}<0$ for
+all these $k$. If there is no outlier in the sample, and if the value $\delta$ occurs exactly $k$ times, then
+$Z_{N-k}=\delta$ is the only spacing that is not $0$, and $L<0$. So $\Prob(L<0)$ is at least $(1-p)^N$ times the
+probability that a binomial variable with the parameters $N$ and $\frac12$ lies between $\frac N4$ and $\frac{3N}4$. The
+second factor tends to $1$ for $N\to\infty$, and the first one is close to $1$ if $p$ is small.
+\end{proof}
+
+The number $N$ does not have to be very large. For $N=216$ we have $x_k<0$ for $31\le k\le215$, and the example with
+$N=20$ in Section~\ref{sec:few} is of the same kind with other parameters.
+
+\section{Two remarks}\label{sec:remarks}
+
+\subsection{Selected order statistics}
+
+Umbach \cite{Umbach} also left open whether the asymptotically best linear unbiased estimator of $\theta_2$ from a few
+order statistics of a large sample is always positive. For three order statistics $X^*_{(n_1)},X^*_{(n_2)},X^*_{(n_3)}$
+with $n_i/N\to p_i$ the answer is no for a simple reason: the density at the three quantiles decides about the
+covariances, and it can be chosen independently of the distances of the quantiles. Let $f=1$ on $(0,\frac34)$ and
+$f=\frac1{10}$ on $(\frac34,\frac{13}4)$, and let $(p_1,p_2,p_3)=(\frac14,\frac12,\frac{19}{25})$. The quantiles are
+$u_1=\frac14$, $u_2=\frac12$ and $u_3=\frac{17}{20}$. For $i\le j$ the covariance of the $i$th and the $j$th order
+statistic, multiplied by $N$, tends to $p_i(1-p_j)/(f(u_i)f(u_j))$. So the two spacings have in the limit the means
+$\frac14$ and $\frac7{20}$, and $N$ times the variance of the first one and their covariance tend to $\frac3{16}$ and
+$\frac{19}{40}$. The weight of the second spacing is a positive multiple of
+$\frac3{16}\cdot\frac7{20}-\frac{19}{40}\cdot\frac14=-\frac{17}{320}$. The quantile function is a Lipschitz function here,
+so the covariances do converge, and the BLUE from these three order statistics also has a negative weight if $N$ is large.
+
+\subsection{Generalized Pareto laws}
+
+Heavy tails alone do not make a weight negative.
+
+\begin{proposition}\label{prop:pareto}
+For a complete sample from a generalized Pareto law with finite variance all weights of the BLUE of the scale parameter are
+positive.
+\end{proposition}
+
+\begin{proof}
+For the exponential law the weight of $Z^*_i$ is $\frac{N-i}{N-1}$. Up to location and scale the other generalized Pareto
+laws are the laws of $\sigma U^\kappa$, where $U$ is uniform on $(0,1)$ and either $\sigma=1$ and $-\frac12<\kappa<0$, or
+$\sigma=-1$ and $\kappa>0$. Then $X_{(j)}=\sigma W_j$ with $W_j=(B_1\cdots B_j)^\kappa$, where $B_1$ is the largest one of
+$N$ uniform variables and $B_j$ is the quotient of the $j$th and the $(j-1)$st largest one. These quotients are
+independent, and $B_j$ has the density $lx^{l-1}$ on $(0,1)$ with $l=N+1-j$. So $e_j:=\E B_j^\kappa=\frac l{l+\kappa}$ and
+$s_j:=\E W_j^2=s_{j-1}\frac l{l+2\kappa}$, $s_0=1$.
+
+Let $D_1=X_{(1)}$ and $D_j=X_{(j)}-e_jX_{(j-1)}=\sigma W_{j-1}(B_j^\kappa-e_j)$ for $2\le j\le N$. These variables are
+uncorrelated, $\E D_j=0$ for $j\ge2$, and a short computation gives $\Var D_j=s_j(1-e_j)^2$. If we form $D^*_j$ in the same
+way from the observations, then $\E D^*_1=\theta_1+\theta_2m$ with $m=\E X_{(1)}$, and $\E D^*_j=\theta_1(1-e_j)$ for
+$j\ge2$. So $\sum_jl_jD^*_j$ is unbiased for $\theta_2$ if and only if $l_1=\frac1m$ and
+$\sum_{j\ge2}l_j(1-e_j)=-\frac1m$, and the variance is minimal if $l_j(1-e_j)$ is proportional to $1/s_j$ for $j\ge2$. The
+weight of $Z^*_i$ is the sum of the coefficients of $X^*_{(i+1)},\dots,X^*_{(N)}$, which is
+\[
+  l_{i+1}+\sum_{j\ge i+2}l_j(1-e_j)=-\frac1{m\lambda}\Bigl(\frac{N-i+\kappa}{\kappa\,s_{i+1}}+\sum_{j=i+2}^N\frac1{s_j}\Bigr),
+  \qquad\lambda=\sum_{j=2}^N\frac1{s_j}.
+\]
+If $\kappa>0$, then $m<0$, and the weight is positive. If $\kappa=-t$ with $0<t<\frac12$, then $m>0$ and the $s_j$
+increase. So the sum over $j$ is at most $\frac{N-i-1}{s_{i+1}}$. The other term in the parentheses is
+$-\frac{N-i-t}{t\,s_{i+1}}$, and $\frac{N-i-t}t>2(N-i)-1>N-i-1$. Again the weight is positive.
+\end{proof}
+
+\section{What remains open}
+
+How large can $\Prob(L<0)$ be for a given small $N$? For $N=3$ the proof in Section~\ref{sec:main} gives laws for which it
+is as close to $\frac49$ as we like. For which laws is $L\ge0$ for all $N$? It is enough that $F$ and $1-F$ are
+log-concave \cite{B1}. We do not know whether an increasing failure rate, that is, a log-concave function $1-F$, is enough.
+Can a weight be negative for one of the usual families without contamination? Numerical integration for $N=5,10,20$ gave
+only positive weights for several lognormal, Weibull, gamma and $t$ laws. Papadatos \cite{P} asked the same question for
+the BLUE that uses only the partial maxima $\max(X^*_1,\dots,X^*_j)$ of a sequence of observations. We have not studied it.
+
+\section{Programs}
+
+Two programs in Python accompany this paper as ancillary files, with the laws and the printed numbers in the file
+\file{examples.json}. They need no other packages and run for less than a minute each. The program \file{verify.py}
+computes the moments of the spacings with fractions, for mixtures of exponential laws from the process of deaths in
+Section~\ref{sec:two}. It checks the examples of Section~\ref{sec:examples} except the normal one, Table~\ref{tab:two}
+(for $N\ge10$ with $80$ decimal digits), the limits in the proof of Theorem~\ref{thm:two} for $N\le10$, the signs of the
+$x_k$ for $N=216$, and the formulas of Section~\ref{sec:remarks}. The program \file{second\_check.py} shares no code with
+the first one. It uses the covariance matrix of the order statistics or integrals of powers of $1-F$, finds negative
+weights for laws as in Theorem~\ref{thm:main}(b) and (c) with explicit parameters, simulates the example with $N=20$, and
+computes the example with the normal law in floating point. The proofs do not use the programs.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{ABN}
+B. C. Arnold, N. Balakrishnan, and H. N. Nagaraja, \emph{A First Course in Order Statistics}, Wiley, New York, 1992;
+reprinted by SIAM, Philadelphia, 2008. \href{https://doi.org/10.1137/1.9780898719062}{doi:10.1137/1.9780898719062}.
+
+\bibitem{BSW}
+Z. D. Bai, S. K. Sarkar, and W. Wang, Positivity of the best unbiased $L$-estimator of the scale parameter with complete
+or selected order statistics from location-scale distribution, \emph{Statist. Probab. Lett.} \textbf{32} (1997),
+181-188. \href{https://doi.org/10.1016/S0167-7152(96)00071-5}{doi:10.1016/S0167-7152(96)00071-5}.
+
+\bibitem{BP}
+N. Balakrishnan and N. Papadatos, The use of spacings in the estimation of a scale parameter, \emph{Statist. Probab.
+Lett.} \textbf{57} (2002), 193-204.
+\href{https://doi.org/10.1016/S0167-7152(02)00050-0}{doi:10.1016/S0167-7152(02)00050-0}.
+
+\bibitem{B1}
+M. Burkschat, Multivariate dependence of spacings of generalized order statistics, \emph{J. Multivariate Anal.}
+\textbf{100} (2009), 1093-1106. \href{https://doi.org/10.1016/j.jmva.2008.10.008}{doi:10.1016/j.jmva.2008.10.008}.
+
+\bibitem{B2}
+M. Burkschat, Linear estimators and predictors based on generalized order statistics from generalized Pareto
+distributions, \emph{Comm. Statist. Theory Methods} \textbf{39} (2010), 311-326.
+\href{https://doi.org/10.1080/03610920902746630}{doi:10.1080/03610920902746630}.
+
+\bibitem{Lloyd}
+E. H. Lloyd, Least-squares estimation of location and scale parameters using order statistics, \emph{Biometrika}
+\textbf{39} (1952), 88-95.
+
+\bibitem{P}
+N. Papadatos, Linear estimation of location and scale parameters using partial maxima, \emph{Metrika} \textbf{75} (2012),
+243-270. \href{https://arxiv.org/abs/1009.1312}{arXiv:1009.1312}.
+
+\bibitem{Pnote}
+N. Papadatos, On the nonnegativity of BLUEs and two counterexamples (in Greek), note, May 2009, 6 pages,
+\url{http://users.uoa.gr/~npapadat/papers/BlueCounterExamples.pdf}.
+
+\bibitem{Sarkadi}
+K. Sarkadi, On an estimator of the scale parameter, \emph{Statist. Decisions}, Suppl. 2 (1985), 231-236.
+
+\bibitem{Umbach}
+D. Umbach, On the positivity of best linear unbiased estimators of scale based on three order statistics, \emph{Int. J.
+Statist. Sci.} \textbf{6} (Special Issue) (2007), 101-107.
+\url{https://www.ru.ac.bd/stat/wp-content/uploads/sites/23/2025/05/Vol6s_12.pdf}.
+
+\end{thebibliography}
+
+\end{document}
