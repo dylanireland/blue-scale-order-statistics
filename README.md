@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.10740](https://hexagonmath.org/2612.10740).
 
 How widely are measurements of a certain kind spread out? A standard recipe answers this with a weighted sum of
 the gaps between the sorted measurements. The answer should be a positive number. In 1992 B. C. Arnold,
