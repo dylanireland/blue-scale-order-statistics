@@ -68,8 +68,7 @@ without rounding, and checks the table and all numbers that are printed in the p
     python3 second_check.py
 
 This takes less than a minute. It shares no code with the first program, finds the weights in other ways, and
-draws 20,000 samples for the example in which nearly all estimates are negative. Both programs run on GitHub after
-every change.
+draws 20,000 samples for the example in which nearly all estimates are negative.
 
 The programs only cover examples. That there are such distributions for every N rests on the proofs, which do not use
 the programs. One example with N = 3 needs no program: Section 3 of the paper checks it with six short inequalities.
