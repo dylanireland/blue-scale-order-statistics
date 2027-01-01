@@ -368,8 +368,10 @@ this event is $(1-p)^N(1-\frac1N)^{N-1}$. It tends to $(1-\frac1N)^{N-1}$, which
 
 \medskip
 In case (b) we can also take a normal law with mean $0$ for $Y$, or any other symmetric law with a log-concave density,
-if $\Lambda$ is large enough. The only property of $w^0$ that we need is $w^0_{N-2}>0$. It holds because the spacings of
-such a sample are nonpositively correlated \cite{BSW}. So for every $N\ge4$ the BLUE can be negative for a finite mixture
+if $\Lambda$ is large enough. The only property of $w^0$ that we need is that all its components are positive. They are,
+because the spacings of such a sample are nonpositively correlated \cite{BSW}. So the covariance matrix of $(Z_i)_{i\in J}$
+has an inverse without negative entries and with a positive diagonal, and $w^0$ is a positive multiple of the product of
+this inverse and the vector of the means. Hence for every $N\ge4$ the BLUE can be negative for a finite mixture
 of normal laws with mean $0$.
 
 \section{Proof of Theorem~\ref{thm:two}}\label{sec:two}
